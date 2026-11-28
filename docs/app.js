@@ -102,11 +102,6 @@
     return rs.some(function (r) { return overlaps(r, h); });
   }
 
-  // Hourly columns from the earliest to the latest court time, no gaps.
-  // One row per court number, even when it is booked in several ranges.
-  // Players present in each hour fill the courts booked that hour, in court order.
-  // A cancelled court cell (cancelled["court@hour"]) takes nobody, so its players move on
-  // to the next booked court and then to สำรอง.
   // Shade step for a player's circles: hours booked, rounded up, 1 to 4+.
   // A player with no time plays every hour of the grid.
   var MAX_LEVEL = 4;
@@ -116,6 +111,11 @@
     return Math.max(1, Math.min(MAX_LEVEL, h));
   }
 
+  // Hourly columns from the earliest to the latest court time, no gaps.
+  // One row per court number, even when it is booked in several ranges.
+  // Players present in each hour fill the courts booked that hour, in court order.
+  // A cancelled court cell (cancelled["court@hour"]) takes nobody, so its players move on
+  // to the next booked court and then to สำรอง.
   function buildGrid(data, cancelled) {
     cancelled = cancelled || {};
     var bookings = data.courts;
@@ -186,11 +186,14 @@
       '<line x1="12" y1="6" x2="56" y2="40"/><line x1="56" y1="6" x2="12" y2="40"/></svg>';
   }
 
+  // A cloud and three rain drops on a 24×24 grid, shared by the rain-out badge and the forecast icons.
+  var CLOUD = '<path class="cloud" d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 7.5a3.75 3.75 0 0 1 0 7.5z"/>';
+  var DROPS = '<line class="drop" x1="8" y1="18" x2="7" y2="21"/><line class="drop" x1="12" y1="18" x2="11" y2="21"/>' +
+    '<line class="drop" x1="16" y1="18" x2="15" y2="21"/>';
+
   // A rain cloud for the rained-out badge.
   function rainSvg() {
-    return '<svg class="rain-icon" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 7.5a3.75 3.75 0 0 1 0 7.5z"/>' +
-      '<line x1="8" y1="18" x2="7" y2="21"/><line x1="12" y1="18" x2="11" y2="21"/><line x1="16" y1="18" x2="15" y2="21"/></svg>';
+    return '<svg class="rain-icon" viewBox="0 0 24 24" aria-hidden="true">' + CLOUD + DROPS + "</svg>";
   }
 
   // A booked cell can be tapped to mark it cancelled (keyed "court@hour"); unbooked cells can't,
@@ -219,7 +222,6 @@
   // cond (1 clear, 2 partly cloudy, 3 mostly cloudy, 4 overcast, 5–7 light/moderate/heavy rain,
   // 8 thunderstorm, 9–12 very cold/cold/cool/very hot, all clear skies) and °C; h picks a moon over
   // the sun after dark. No forecast, no line.
-  var CLOUD = '<path class="cloud" d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 7.5a3.75 3.75 0 0 1 0 7.5z"/>';
   function wxSvg(w, h) {
     if (!w || w.code == null) return "";
     var c = w.code, night = h >= 18 || h < 6, kind, body;
@@ -235,11 +237,7 @@
       body = '<g transform="translate(-1.5 -1.5) scale(.7)">' + sky + '</g><g transform="translate(3 7) scale(.85)">' + CLOUD + "</g>";
     }
     else if (c === 8) { kind = "พายุฝนฟ้าคะนอง"; body = CLOUD + '<path class="bolt" d="M13 15l-2.5 4h3l-2 4"/>'; }
-    else if (c >= 5 && c <= 7) {
-      kind = "ฝนตก";
-      body = CLOUD + '<line class="drop" x1="8" y1="18" x2="7" y2="21"/><line class="drop" x1="12" y1="18" x2="11" y2="21"/>' +
-        '<line class="drop" x1="16" y1="18" x2="15" y2="21"/>';
-    }
+    else if (c >= 5 && c <= 7) { kind = "ฝนตก"; body = CLOUD + DROPS; }
     else { kind = "เมฆมาก"; body = '<g transform="translate(0 3)">' + CLOUD + "</g>"; }
     var hasTemp = w.temp != null, tip = kind + (hasTemp ? " · " + w.temp + "°C" : "");
     return '<span class="wx-line">' + (hasTemp ? '<span class="wx-temp">' + w.temp + "°</span>" : "") +
@@ -369,13 +367,12 @@
   var clearNote = document.getElementById("clear-note");
   var clearReserve = document.getElementById("clear-reserve");
   var rainBtn = document.getElementById("rain");
-  var VIEWS = { time: "Time", court: "Court" };
   var view = "court";
   var cancelled = {};
   var rain = false;
   var showWx = true;
   var timer;
-  try { if (VIEWS[localStorage.getItem("pa-view")]) view = localStorage.getItem("pa-view"); } catch (e) {}
+  try { if (localStorage.getItem("pa-view") === "time") view = "time"; } catch (e) {}
   try { showWx = localStorage.getItem("pa-wx") !== "0"; } catch (e) {}
 
   // Hourly forecast for the courts at Wachirabenchathat Park, from the Thai Meteorological
@@ -441,47 +438,41 @@
     update();
   });
 
-  // Empty the note for the next paste; cancelled cells and the rain-out belonged to the old note.
-  clear.addEventListener("click", function () {
+  // Empty the given boxes and focus the first. Emptying the note also drops cancelled cells and
+  // the rain-out, which belonged to it; the courts come from the note, so emptying only the
+  // reserve list keeps them as they are.
+  function empty(boxes) {
     clearTimeout(timer);
-    note.value = "";
-    reserve.value = "";
-    cancelled = {};
-    setRain(false);
+    boxes.forEach(function (b) { b.value = ""; });
+    if (boxes.indexOf(note) >= 0) { cancelled = {}; setRain(false); }
     update();
-    note.focus();
-  });
+    boxes[0].focus();
+  }
+  clear.addEventListener("click", function () { empty([note, reserve]); });
+  clearNote.addEventListener("click", function () { empty([note]); });
+  clearReserve.addEventListener("click", function () { empty([reserve]); });
 
   // The × in each box's corner clears that box only, and shows only while it has text.
   function showClearX() {
     clearNote.hidden = !note.value;
     clearReserve.hidden = !reserve.value;
   }
-  // Clearing the note also drops cancelled cells and the rain-out, which belonged to it.
-  clearNote.addEventListener("click", function () {
-    clearTimeout(timer);
-    note.value = "";
-    cancelled = {};
-    setRain(false);
-    update();
-    note.focus();
-  });
-  // The courts come from the note, so clearing the reserve list keeps them as they are.
-  clearReserve.addEventListener("click", function () {
-    clearTimeout(timer);
-    reserve.value = "";
-    update();
-    reserve.focus();
-  });
+
+  // The element matching sel that a click, or Enter/Space, landed on; null for anything else.
+  function activated(e, sel) {
+    var el = e.target.closest && e.target.closest(sel);
+    if (!el) return null;
+    if (e.type === "keydown") {
+      if (e.key !== "Enter" && e.key !== " ") return null;
+      e.preventDefault();
+    }
+    return el;
+  }
 
   // Tap (or Enter/Space on) a booked court cell to toggle it cancelled.
   function toggleCell(e) {
-    var td = e.target.closest && e.target.closest("td[data-cell]");
+    var td = activated(e, "td[data-cell]");
     if (!td) return;
-    if (e.type === "keydown") {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault();
-    }
     var key = td.getAttribute("data-cell");
     if (cancelled[key]) delete cancelled[key];
     else cancelled[key] = true;
@@ -494,12 +485,8 @@
 
   // Tap (or Enter/Space on) any hour label to hide/show the forecast under every hour.
   function toggleWx(e) {
-    var th = e.target.closest && e.target.closest("th[data-wx]");
+    var th = activated(e, "th[data-wx]");
     if (!th) return;
-    if (e.type === "keydown") {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault();
-    }
     var hour = th.getAttribute("data-wx");
     showWx = !showWx;
     try { localStorage.setItem("pa-wx", showWx ? "1" : "0"); } catch (err) {}
