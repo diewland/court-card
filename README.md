@@ -3,11 +3,11 @@
 Paste the daily tennis sign-up note from the group chat and get a reservation graphic. The graphic is a grid of courts × hours:
 
 - **Court cell:** 6 circles, one per member spot. A solid circle is reserved and a blank circle is available. A grey `–` means the court isn't booked that hour.
-- **สำรอง ("reserve") cell:** 4 red circles, one filled per member left over in that hour after every booked court is full. The display is capped at 4.
+- **สำรอง ("reserve") cell:** 4 red circles, one filled per member left over in that hour after every booked court is full. Anyone beyond 4 shows as a +N badge in the corner.
 
 The card's header is `สมาชิก<day>` ("members <day>"), and the subtitle shows when the card was rendered, in Thai with the Buddhist year.
 
-The card updates as you type. The **View** button switches between two layouts, and the page remembers the last one used:
+The card updates as you type. The view switch at the card's top-right toggles between two layouts, and the page remembers the last one used:
 
 - **Court** (the default): courts across the top, one row per hour.
 - **Time**: hours across the top, one row per court.
@@ -16,9 +16,11 @@ The card updates as you type. The **View** button switches between two layouts, 
 
 Under each hour is the weather forecast for the courts: the temperature and a small icon (sun, cloud, rain or storm), from the [Thai Meteorological Department](https://data.tmd.go.th/nwpapi/), for the day named in the note. TMD forecasts only today through 2 days ahead, so a note further out has no forecast. Tap any hour to hide or show the forecast; the page remembers the choice.
 
+**Clear** empties both boxes; the × in a box's corner empties just that box.
+
 **Share** turns the card into an image. On a phone it opens the share sheet so you can send it straight to the chat; on a computer it downloads the file.
 
-Everything runs in the browser, with no backend and no build step.
+Everything runs in the browser, with no build step. The only backend is a small PHP proxy for the forecast.
 
 **Live:** https://diewland.github.io/court-card/
 
@@ -43,6 +45,7 @@ Everything runs in the browser, with no backend and no build step.
 
 - If the reserve list comes as a separate message, paste it into the small box under the note (วางรายชื่อสำรอง). It's read as more lines of the same note, so the same format applies.
 - Anything above the `ลงชื่อสมาชิกเล่น` line is ignored, so it's fine to paste extra chat along with the note.
+- A court line can start with `คอร์ท`, `คอร์ด`, the typo `คนร์ท`, or `court`.
 - Times can be written `17.00`, `17:00` or `17`.
 - The running number in front of a name can be left out (`Kim 18.00-19.00`).
 - Players fill the courts booked in each hour in court-number order, 6 per court. A player is counted only in the hours they signed up for.
@@ -52,7 +55,7 @@ Everything runs in the browser, with no backend and no build step.
 
 The site lives in `docs/` (`index.html`, `app.js`, `style.css`) and is served by GitHub Pages: Settings → Pages → Deploy from a branch → `master`, folder `/docs`.
 
-The forecast comes through a small PHP proxy, `server/tmd.php`, because TMD needs a secret token and its CORS headers block browsers. To host it, copy `server/tmd-config.sample.php` to `tmd-config.php`, paste your TMD NWP API token, upload both files to one folder on an HTTPS PHP server (with curl), and set `WX_URL` in `docs/app.js` to the script's URL (now `https://diewland.com/apis/tmd/`). `tmd-config.php` is gitignored; never commit it. The script sends no `Access-Control-Allow-Origin` header of its own, because diewland.com already adds `*` and browsers reject two values; on a host that doesn't, uncomment the line in `tmd.php`. It caches the forecast for 2 hours to stay inside TMD's datapoint quota.
+The forecast comes through a small PHP proxy, `server/tmd.php`, because TMD needs a secret token and its CORS headers block browsers. To host it, copy `server/tmd-config.sample.php` to `tmd-config.php`, paste your TMD NWP API token, upload both files to one folder on an HTTPS PHP server (with curl), and set `WX_URL` in `docs/app.js` to the script's URL (now `https://diewland.com/apis/tmd/`). `tmd-config.php` is gitignored; never commit it. The script sends no `Access-Control-Allow-Origin` header of its own, because diewland.com already adds `*` and browsers reject two values; on a host that doesn't, uncomment the line in `tmd.php`. It caches the forecast for 2 hours to stay inside TMD's datapoint quota. It defaults to the courts' location; add `?lat=…&lon=…` to the URL for another spot.
 
 Run it locally:
 
