@@ -17,6 +17,11 @@ var CASES = {
     day: "วันศุกร์", players: 10, hours: ["18:00", "19:00"],
     rows: { 2: [6, 6], 3: [3, 4] }, reserve: [0, 0]
   },
+  // "คนร์ท" (a typo of คอร์ท) still reads as a court line.
+  "friday-court-typo": {
+    day: "วันศุกร์", players: 10, hours: ["18:00", "19:00"],
+    rows: { 2: [6, 6], 3: [3, 4] }, reserve: [0, 0]
+  },
   "friday-preamble": {
     day: "วันศุกร์", players: 10, hours: ["18:00", "19:00"],
     rows: { 2: [6, 6], 3: [3, 4] }, reserve: [0, 0]
