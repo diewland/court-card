@@ -85,6 +85,11 @@ var CASES = {
     day: "วันศุกร์", players: 9, hours: ["18:00", "19:00"],
     rows: { 2: [6, 6], 3: [2, 3] }, reserve: [0, 0]
   },
+  // A "*" between the start time and the dash ("18.00*-20.00") is a marker, not part of the time.
+  "thursday-star-time": {
+    day: "วันพฤหัส", players: 15, hours: ["17:00", "18:00", "19:00"],
+    rows: { 2: ["-", 6, 6], 3: [6, 6, 5] }, reserve: [0, 1, 0]
+  },
   // friday-basic plus a reserve box: 18:00 has 9 + 2 = 11, 19:00 has 10 + 4 = 14 for 12 seats.
   "friday-reserve-list": {
     note: "friday-basic", "reserve-note": "friday-reserve-list",
