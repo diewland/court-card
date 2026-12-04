@@ -22,6 +22,11 @@ var CASES = {
     day: "วันศุกร์", players: 10, hours: ["18:00", "19:00"],
     rows: { 2: [6, 6], 3: [3, 4] }, reserve: [0, 0]
   },
+  // "สนาม" ("field") also reads as a court line.
+  "friday-court-sanam": {
+    day: "วันศุกร์", players: 6, hours: ["18:00", "19:00"],
+    rows: { 3: [6, 6] }, reserve: [0, 0]
+  },
   "friday-preamble": {
     day: "วันศุกร์", players: 10, hours: ["18:00", "19:00"],
     rows: { 2: [6, 6], 3: [3, 4] }, reserve: [0, 0]

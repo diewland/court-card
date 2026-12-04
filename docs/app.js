@@ -5,7 +5,7 @@
   // or with ถึง ("to") in place of the dash, "18 ถึง 20". A "*" marker may follow the start, "18.00*-20.00".
   var RANGE = "(\\d{1,2})(?:[.:](\\d{2}))?\\s*\\*?\\s*(?:[-–]|ถึง)\\s*(\\d{1,2})(?:[.:](\\d{2}))?(?!\\d)";
   var PLAYER_RE = /^(\d+)[.)]?\s*(.*)$/;
-  var COURT_RE = /^(?:คอร์ท|คอร์ด|คนร์ท|court)\s*(\d+)(.*)$/i;
+  var COURT_RE = /^(?:คอร์ท|คอร์ด|คนร์ท|สนาม|court)\s*(\d+)(.*)$/i;
   var TIME_ONLY_RE = new RegExp("^" + RANGE);
   var DIVIDER_RE = /^[—–\-_=~\s]+$/;
   // A slot crossed out with dashes/slashes (e.g. "1 ———-/-") is a cancellation: an open slot.
