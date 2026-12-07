@@ -14,6 +14,8 @@
   var SKIP_RE = /สมาชิกเต็ม|^\*\*/;
   // The note starts at its "member sign-up" title; anything pasted above it is ignored.
   var START_RE = /^ลงชื่อสมาชิกเล่น/;
+  // A line with สำรอง ("reserve") and a time range is a reserve seat, however it starts ("**สำรอง 18-19").
+  var RESERVE_RE = /สำรอง/;
   var DAY_RE = /วัน(จันทร์|อังคาร|พุธ|พฤหัสบดี|พฤหัส|ศุกร์|เสาร์|อาทิตย์)/;
 
   // The reserve list is pasted in its own box; it is read as more lines after the main note.
@@ -45,9 +47,22 @@
     var lines = text.split(/\r?\n/);
     var start = lines.findIndex(function (l) { return START_RE.test(l.trim()); });
     if (start > 0) lines = lines.slice(start);
+    // "<slot> <name> <range>[,<range>...] <free text>". The name ends where the first range starts.
+    function addPlayer(slotNo, rest) {
+      var rs = ranges(rest);
+      var name = (rs.length ? rest.slice(0, rs[0].index) : rest).trim();
+      if (CANCELLED_RE.test(name)) name = "";
+      var slot = { slot: slotNo, name: name, ranges: rs };
+      (name ? data.players : data.openSlots).push(slot);
+      lastPlayer = name ? slot : null;
+      lastCourt = null;
+    }
     lines.forEach(function (raw) {
       var line = raw.trim();
-      if (!line || DIVIDER_RE.test(line) || SKIP_RE.test(line)) return;
+      if (!line || DIVIDER_RE.test(line)) return;
+      if (RESERVE_RE.test(line) && ranges(line).length && !PLAYER_RE.test(line))
+        return addPlayer(null, line.replace(/^[^\dก-๙A-Za-z]+/, ""));
+      if (SKIP_RE.test(line)) return;
 
       var c = line.match(COURT_RE);
       if (c) {
@@ -64,16 +79,6 @@
         else if (lastCourt !== null) addCourt(more);
         else data.unknown.push(line);
         return;
-      }
-      // "<slot> <name> <range>[,<range>...] <free text>". The name ends where the first range starts.
-      function addPlayer(slotNo, rest) {
-        var rs = ranges(rest);
-        var name = (rs.length ? rest.slice(0, rs[0].index) : rest).trim();
-        if (CANCELLED_RE.test(name)) name = "";
-        var slot = { slot: slotNo, name: name, ranges: rs };
-        (name ? data.players : data.openSlots).push(slot);
-        lastPlayer = name ? slot : null;
-        lastCourt = null;
       }
       var p = line.match(PLAYER_RE);
       if (p) return addPlayer(+p[1], p[2]);

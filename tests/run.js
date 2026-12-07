@@ -66,6 +66,12 @@ var CASES = {
     day: "วันจันทร์", players: 13, hours: ["17:00", "18:00", "19:00"],
     rows: { 2: [6, 6, 6], 3: [5, 6, 4] }, reserve: [0, 0, 0]
   },
+  // An indented "**สำรอง 18-19" is a reserve seat, not a ** comment: 18:00 has 13 (12 + สำรอง).
+  // Also "10พี่Judy17.00-19.00" and "พี่Mia17-18,19-20", all written together.
+  "monday-starred-reserve": {
+    day: "วันจันทร์", players: 14, hours: ["17:00", "18:00", "19:00"],
+    rows: { 2: [6, 6, 6], 3: [5, 6, 4] }, reserve: [0, 1, 0]
+  },
   "monday-hours-only": {
     day: "วันจันทร์", players: 16, hours: ["17:00", "18:00", "19:00"],
     rows: { 2: ["-", 6, 6], 3: [5, 6, 6] }, reserve: [0, 1, 0]

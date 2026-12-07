@@ -39,6 +39,7 @@ Tapping a booked court cell (or Enter/Space on it) toggles it cancelled. Cells a
 
 **`parseNote`** reads the note line by line and returns `{title, day, players[], openSlots[], courts[], unknown[]}`. Players are `{slot, name, ranges[]}`. Courts are flat `{court, start, end}` entries, one per booking, sorted by court number. Times are `{h, m}`. Rules are checked in this order:
 - If a line starts with `ลงชื่อสมาชิกเล่น`, every line above the first such line is dropped (chat pasted with the note). Otherwise the whole note is read.
+- A line holding สำรอง ("reserve") and a range is a reserve seat (a player named สำรอง, `slot: null`) whatever comes before it, even `**` (`    **สำรอง 18-19`). Numbered lines like `15 Olivia 18.00-20.00 สำรอง` still read as normal players.
 - Blank lines, dividers (`————`) and any line containing `สมาชิกเต็ม` ("members full") are skipped, as are comment lines starting with `**`.
 - A court line starts with `คอร์ท`, `คอร์ด`, `คนร์ท` (a typo), `สนาม` ("field") or `court`, then a number and one or more ranges.
 - A line holding only a time range continues the line above it, tracked with `lastCourt` and `lastPlayer`. After a court line it is another booking for that court. After a named player it adds another range to that player. Otherwise it goes into `unknown`.
