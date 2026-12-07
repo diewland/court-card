@@ -59,6 +59,13 @@ var CASES = {
     day: "วันจันทร์", players: 16, hours: ["17:00", "18:00", "19:00"],
     rows: { 2: ["-", 6, 6], 3: [6, 6, 6] }, reserve: [0, 1, 0]
   },
+  // Today's note: a name stuck to its time ("Eve17.00"), a slot number stuck to the name
+  // ("10พี่Judy"), a name ending in "." and a skipped hour joined with "+".
+  // 17:00 has 11 players (not 9, 11), 18:00 has 12 (not 13), 19:00 has 10 (not 4, 10, 11).
+  "monday-plus-split": {
+    day: "วันจันทร์", players: 13, hours: ["17:00", "18:00", "19:00"],
+    rows: { 2: [6, 6, 6], 3: [5, 6, 4] }, reserve: [0, 0, 0]
+  },
   "monday-hours-only": {
     day: "วันจันทร์", players: 16, hours: ["17:00", "18:00", "19:00"],
     rows: { 2: ["-", 6, 6], 3: [5, 6, 6] }, reserve: [0, 1, 0]
