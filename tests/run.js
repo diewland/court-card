@@ -133,7 +133,10 @@ function render(main, reserveNote) {
   var document = {
     getElementById: function (id) {
       var value = id === "note" ? main : id === "reserve" ? reserveNote || "" : "";
-      return els[id] || (els[id] = { value: value, innerHTML: "", addEventListener: function () {} });
+      return els[id] || (els[id] = {
+        value: value, innerHTML: "", addEventListener: function () {},
+        classList: { add: function () {}, remove: function () {} }
+      });
     },
     addEventListener: function () {}
   };
@@ -279,6 +282,14 @@ names.forEach(function (name) {
   if (JSON.stringify(readCard(wet)) !== JSON.stringify(got)) errors.push("rain changed the time view numbers");
   if (JSON.stringify(readCourtCard(wetCourt)) !== JSON.stringify(courtGot)) errors.push("rain changed the court view numbers");
   if (/data-cell/.test(wet + wetCourt)) errors.push("rain: court cell still tappable");
+  // Confetti exactly when demand fills every seat (the gauge's title is "demand/seats"), never rained out.
+  [out.card, out.courtCard].forEach(function (html) {
+    var ds = (html.match(/class="gauge[^"]*"[^>]*title="(\d+)\/(\d+)"/) || []).slice(1).map(Number);
+    var full = ds.length === 2 && ds[1] > 0 && ds[0] === ds[1];
+    if (/class="confetti"/.test(html) !== full) errors.push(full ? "full card without confetti" : "confetti on a card that isn't full");
+    if (/class="gauge[^"]* full"/.test(html) !== full) errors.push("gauge full class doesn't match");
+  });
+  if (/class="confetti"/.test(wet + wetCourt)) errors.push("confetti on a rained-out card");
 
   // Forecast: one temperature + icon line per hour label in both views, and the same numbers. None without a forecast.
   var wx = {};

@@ -334,6 +334,8 @@
     });
     g.overflow.forEach(function (o) { demand += o; reserve += o; });
     var pct = seats ? Math.round(demand / seats * 100) : 0, over = seats ? pct > 100 : demand > 0;
+    // Every seat filled exactly: confetti, unless the day is rained out.
+    var full = seats > 0 && demand === seats && !rain;
     var scale = Math.max(seats, demand) || 1;
     function seg(cls, count) {
       return count ? '<span class="' + cls + '" style="width:' + (count / scale * 100).toFixed(2) + '%"></span>' : "";
@@ -341,11 +343,11 @@
     var segs = "";
     for (var l = MAX_LEVEL; l >= 1; l--) segs += seg("h" + l, byLevel[l]);
     segs += seg("res", reserve);
-    var gauge = '<span class="gauge' + (over ? " over" : "") + '" role="meter" aria-valuemin="0" aria-valuemax="100"' +
+    var gauge = '<span class="gauge' + (over ? " over" : "") + (full ? " full" : "") + '" role="meter" aria-valuemin="0" aria-valuemax="100"' +
       ' aria-valuenow="' + pct + '" aria-label="ความจุ ' + demand + "/" + seats + '" title="' + demand + "/" + seats + '">' +
       '<span class="gauge-bar">' + segs + "</span><b>" +
       (seats ? pct + "%" : "–") + "</b></span>";
-    return head +
+    return (full ? confettiHtml() : "") + head +
       '<p class="summary"><b>' + n + "</b> คน · <b>" + g.courts.length + "</b> คอร์ท" + gauge + "</p>" +
       // grid-block hugs the table, so the legend can end where the สำรอง block ends.
       '<div class="grid-block"><div class="grid-area' + (rain ? " rained" : "") + '"><div class="grid-wrap"><table class="grid"><thead><tr><th></th>' + th + "</tr></thead>" +
@@ -355,6 +357,24 @@
       "</div>" +
       '<p class="legend">' + dot("filled") + " จองแล้ว " + dot("open") + " ว่าง " + dot("filled", true) + " สำรอง" +
       (anyCancelled ? '<span class="dot cancelled">' + crossSvg("mini") + "</span> ยกเลิก" : "") + "</p></div>";
+  }
+
+  // Paper confetti for a card at exactly 100%: two poppers at the sides shoot pieces that settle
+  // across the header band, above the grid. A fixed seed keeps re-renders and the Share image
+  // the same. Each piece rests at --x (% of the card) / --y (px); --r is its final spin and --d
+  // its delay. It only animates while the card has .confetti-play (see update()).
+  var CONFETTI_COLORS = ["--ball-1", "--ball-2", "--ball-3", "--accent", "--reserve-ball", "--confetti-gold", "--confetti-blue"];
+  var CONFETTI_SHAPES = ["", " s", " q"];
+  function confettiHtml() {
+    var seed = 7, out = "";
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var i = 0; i < 36; i++) {
+      var left = i % 2 === 0, x = left ? 2 + rnd() * 50 : 48 + rnd() * 50;
+      out += '<i class="' + (left ? "l" : "r") + CONFETTI_SHAPES[i % 3] + '" style="--x:' + x.toFixed(1) +
+        "%;--y:" + Math.round(4 + rnd() * 92) + "px;--r:" + Math.round(rnd() * 720 - 360) + "deg;--d:" +
+        Math.round(rnd() * 250) + "ms;--c:var(" + CONFETTI_COLORS[Math.floor(rnd() * CONFETTI_COLORS.length)] + ')"></i>';
+    }
+    return '<div class="confetti" aria-hidden="true">' + out + "</div>";
   }
 
   function renderUnknown(lines) {
@@ -377,6 +397,7 @@
   var rain = false;
   var showWx = true;
   var timer;
+  var wasFull = false, confettiTimer;
   try { if (localStorage.getItem("pa-view") === "time") view = "time"; } catch (e) {}
   try { showWx = localStorage.getItem("pa-wx") !== "0"; } catch (e) {}
 
@@ -417,7 +438,16 @@
 
   function update() {
     var data = parseNote(combineNotes(note.value, reserve.value));
-    card.innerHTML = renderCard(data, view, cancelled, rain, hourlyWx(data), !showWx);
+    var html = renderCard(data, view, cancelled, rain, hourlyWx(data), !showWx);
+    card.innerHTML = html;
+    // Play the confetti burst only when the card turns full, not on every re-render while full.
+    var full = html.indexOf('class="confetti"') >= 0;
+    if (full && !wasFull) {
+      card.classList.add("confetti-play");
+      clearTimeout(confettiTimer);
+      confettiTimer = setTimeout(function () { card.classList.remove("confetti-play"); }, 2000);
+    }
+    wasFull = full;
     save.disabled = !data.courts.length;
     rainBtn.disabled = !data.courts.length;
     clear.disabled = !note.value && !reserve.value;

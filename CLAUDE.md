@@ -59,6 +59,8 @@ A member can skip a middle hour by putting both ranges on one line (`17.00-18.00
 
 The summary line (`N คน · M คอร์ท`) ends with a capacity gauge: a small bar and a percentage in seat-hours. Seats are the booked, non-cancelled court cells × `CAPACITY`; demand is everyone seated plus สำรอง, summed over the hours. The bar is stacked: seated seat-hours by shade step, 4h+ first down to 1h (`--ball-4`…`--ball-1`, like the circles), then สำรอง in `--reserve-court`, scaled to the bigger of seats and demand. The percentage turns red past 100%, and shows `–` when every cell is cancelled.
 
+When demand equals seats exactly (and the day isn't rained out), the percentage turns `--accent` green (`.gauge.full`) and `confettiHtml()` puts a `.confetti` layer first in the card: 36 paper pieces from a fixed seed, each resting at `--x` (% of the card) / `--y` (px, within the header band, never over the grid). Content after the layer is `position: relative` so text paints over it. The pieces fly in from both sides (`pop-l`/`pop-r`) only while the card has `.confetti-play`, which `update()` adds for 2s when the card turns full, so re-renders don't replay it. Otherwise, and in `.capture` and under reduced motion, they just rest, so the Share image shows them. They are plain `<i>` elements, so `inlinePaint` doesn't need them. The test runner checks that confetti appears exactly when the gauge's `demand/seats` title is equal, and never when rained out (`friday-court-sanam` is the full case).
+
 Card text is Thai. The header is `สมาชิก<day>` ("members <day>"), or the note's title if no day is found. The subtitle is the render time from `thaiNow()`, e.g. `27 กันยายน 2569 เวลา 18:05 น.` (Buddhist year). The tests don't check it.
 
 ## Styling (`docs/style.css`)

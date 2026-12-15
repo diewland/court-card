@@ -21,6 +21,8 @@
   --wx-sun: #f2a516;
   --wx-cloud: #9aa6b2;
   --wx-rain: #2b6cb0;
+  --confetti-gold: #f2b01e;
+  --confetti-blue: #3b82f6;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -46,6 +48,8 @@
     --wx-sun: #f5c04a;
     --wx-cloud: #a9b4bf;
     --wx-rain: #7fb3ef;
+    --confetti-gold: #f5c04a;
+    --confetti-blue: #6aa8ff;
   }
 }
 :root[data-theme="dark"] {
@@ -71,6 +75,8 @@
   --wx-sun: #f5c04a;
   --wx-cloud: #a9b4bf;
   --wx-rain: #7fb3ef;
+  --confetti-gold: #f5c04a;
+  --confetti-blue: #6aa8ff;
 }
 
 * { box-sizing: border-box; }
@@ -156,6 +162,7 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 20px;
+  position: relative;
 }
 .card-head { display: flex; align-items: center; gap: 12px; }
 .views {
@@ -198,6 +205,38 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
 .gauge-bar .h1 { background: var(--ball-1); }
 .gauge-bar .res { background: var(--reserve-court); }
 .gauge.over b { color: var(--reserve-court); }
+.gauge.full b { color: var(--accent); }
+
+/* Confetti at exactly 100%: pieces rest across the header band (see confettiHtml), and fly in
+   from the sides only while the card has .confetti-play, so the Share image shows them resting. */
+/* Content after .confetti is positioned too, so it paints over the pieces. */
+.card > .confetti ~ * { position: relative; }
+.confetti { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.confetti i {
+  position: absolute; left: var(--x); top: var(--y);
+  width: 7px; height: 5px; margin: -2px 0 0 -3px; border-radius: 1px;
+  background: var(--c); transform: rotate(var(--r));
+}
+.confetti i.s { width: 3px; height: 11px; margin: -5px 0 0 -1px; }
+.confetti i.q { width: 5px; height: 5px; }
+.card.confetti-play .confetti i { animation: pop-l 1.4s cubic-bezier(.2, .7, .3, 1) var(--d) backwards; }
+.card.confetti-play .confetti i.r { animation-name: pop-r; }
+@keyframes pop-l {
+  0% { left: 0; top: 100px; transform: rotate(0) scale(.4); opacity: 0; }
+  10% { opacity: 1; }
+  45% { left: calc(var(--x) * .85); top: calc(var(--y) - 36px); }
+  100% { left: var(--x); top: var(--y); transform: rotate(var(--r)) scale(1); }
+}
+@keyframes pop-r {
+  0% { left: 100%; top: 100px; transform: rotate(0) scale(.4); opacity: 0; }
+  10% { opacity: 1; }
+  45% { left: calc(100% - (100% - var(--x)) * .85); top: calc(var(--y) - 36px); }
+  100% { left: var(--x); top: var(--y); transform: rotate(var(--r)) scale(1); }
+}
+.card.capture .confetti i { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .card.confetti-play .confetti i { animation: none; }
+}
 
 .grid-area { position: relative; margin-top: 16px; }
 .grid-wrap { overflow-x: auto; }
