@@ -210,9 +210,10 @@
       (off ? ' class="cancelled" aria-label="ยกเลิก"' : "") + ">" +
       spotsSvg(f, "", levels) + (off ? crossSvg() : "") + "</td>";
   }
-  // A สำรอง cell: 4 red-tone circles, one filled per reserve player, then a +N badge for the rest.
+  // A สำรอง cell: 4 red-tone circles, one filled per reserve player, then +N beside them for the rest.
+  // With nobody in reserve the cell is only tinted (none).
   function overCell(n) {
-    return '<td class="over-cell">' + spotsSvg(Math.min(RESERVE_CAPACITY, n), "reserve") +
+    return '<td class="over-cell' + (n > RESERVE_CAPACITY ? " has-more" : n ? "" : " none") + '">' + spotsSvg(Math.min(RESERVE_CAPACITY, n), "reserve") +
       (n > RESERVE_CAPACITY ? '<span class="more">+' + (n - RESERVE_CAPACITY) + "</span>" : "") + "</td>";
   }
 
@@ -348,15 +349,14 @@
       '<span class="gauge-bar">' + segs + "</span><b>" +
       (seats ? pct + "%" : "–") + "</b></span>";
     return (full ? confettiHtml() : "") + head +
-      '<p class="summary"><b>' + n + "</b> คน · <b>" + g.courts.length + "</b> คอร์ท" + gauge + "</p>" +
-      // grid-block hugs the table, so the legend can end where the สำรอง block ends.
-      '<div class="grid-block"><div class="grid-area' + (rain ? " rained" : "") + '"><div class="grid-wrap"><table class="grid"><thead><tr><th></th>' + th + "</tr></thead>" +
+      '<p class="summary"><span class="count"><b>' + n + "</b> คน · <b>" + g.courts.length + "</b> คอร์ท</span>" + gauge + "</p>" +
+      '<div class="grid-area' + (rain ? " rained" : "") + '"><div class="grid-wrap"><table class="grid"><thead><tr><th></th>' + th + "</tr></thead>" +
       "<tbody>" + rows + "</tbody></table></div>" +
       // Over the grid, outside the scrolling wrapper so it stays centred on what is visible.
       (rain ? '<div class="rainout"><div class="rain-badge">' + rainSvg() + "งดเล่น ฝนตก</div></div>" : "") +
       "</div>" +
       '<p class="legend">' + dot("filled") + " จองแล้ว " + dot("open") + " ว่าง " + dot("filled", true) + " สำรอง" +
-      (anyCancelled ? '<span class="dot cancelled">' + crossSvg("mini") + "</span> ยกเลิก" : "") + "</p></div>";
+      (anyCancelled ? '<span class="dot cancelled">' + crossSvg("mini") + "</span> ยกเลิก" : "") + "</p>";
   }
 
   // Paper confetti for a card at exactly 100%: two poppers at the sides shoot pieces that settle

@@ -182,7 +182,7 @@ function readCard(html) {
   var thead = html.match(/<thead>(.*?)<\/thead>/);
   return {
     day: (html.match(/<p class="day">สมาชิก(.*?)<\/p>/) || [])[1],
-    players: +(html.match(/<p class="summary"><b>(\d+)<\/b>/) || [])[1],
+    players: +(html.match(/<p class="summary"><span class="count"><b>(\d+)<\/b>/) || [])[1],
     hours: thead ? all(/<th>([^<]+)<\/th>/, thead[1]).map(function (m) { return m[1]; }) : [],
     rows: rows,
     reserve: reserve ? cellValues(reserve[1], shown) : null

@@ -15,6 +15,8 @@
   --track: #e6ebe7;
   --reserve-court: #b3372a;
   --reserve-ball: #ffc9c0;
+  --reserve-idle: #f8e6e3;
+  --over: #b3372a;
   --cancel: #d93025;
   --rain: #2b6cb0;
   --rain-bg: #e6f0fa;
@@ -42,6 +44,8 @@
     --track: #252c28;
     --reserve-court: #7d2c24;
     --reserve-ball: #f08a7c;
+    --reserve-idle: #33211f;
+    --over: #ff8a7a;
     --cancel: #ff6b5b;
     --rain: #7fb3ef;
     --rain-bg: #1b2a3a;
@@ -69,6 +73,8 @@
   --track: #252c28;
   --reserve-court: #7d2c24;
   --reserve-ball: #f08a7c;
+  --reserve-idle: #33211f;
+  --over: #ff8a7a;
   --cancel: #ff6b5b;
   --rain: #7fb3ef;
   --rain-bg: #1b2a3a;
@@ -193,10 +199,11 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
 .ball::after { right: -24px; }
 .day { margin: 0; font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
 .title { margin: 0; color: var(--muted); font-size: .85rem; }
-.summary { margin: 14px 0 0; font-size: .9rem; color: var(--muted); }
+.summary { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: .9rem; color: var(--muted); }
 .summary b { color: var(--fg); }
-.gauge { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; vertical-align: middle; }
-.gauge-bar { display: flex; width: 80px; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.count { flex: none; }
+.gauge { flex: 1; display: flex; align-items: center; gap: 8px; }
+.gauge-bar { display: flex; flex: 1; min-width: 80px; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 /* Stacked like the circles: 4h+ (darkest) first, down to 1h, then สำรอง in red. */
 .gauge-bar > span { flex: none; height: 100%; }
 .gauge-bar .h4 { background: var(--ball-4); }
@@ -204,7 +211,7 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
 .gauge-bar .h2 { background: var(--ball-2); }
 .gauge-bar .h1 { background: var(--ball-1); }
 .gauge-bar .res { background: var(--reserve-court); }
-.gauge.over b { color: var(--reserve-court); }
+.gauge.over b { color: var(--over); }
 .gauge.full b { color: var(--accent); }
 
 /* Confetti at exactly 100%: pieces rest across the header band (see confettiHtml), and fly in
@@ -244,10 +251,11 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
 .card.capture { max-width: none; min-width: 0; }
 .card.capture .grid-wrap { overflow: visible; }
 .card.capture .views { display: none; }
-.grid { border-collapse: separate; border-spacing: 4px; }
-.grid th { font-size: .8rem; font-weight: 600; color: var(--muted); padding: 2px 4px; }
+/* Fills the card, so a one-court grid leaves no gap on the right. */
+.grid { width: 100%; border-collapse: separate; border-spacing: 4px; }
+.grid th { font-size: .8rem; font-weight: 600; color: var(--fg); padding: 2px 4px; font-variant-numeric: tabular-nums; }
 .grid thead th { text-align: center; }
-.grid tbody th { text-align: left; white-space: nowrap; color: var(--fg); }
+.grid tbody th { width: 1%; padding-right: 8px; text-align: left; white-space: nowrap; }
 .grid td {
   background: var(--court);
   border-radius: 8px;
@@ -256,13 +264,14 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
 }
 .grid td.off { background: var(--track); color: var(--muted); }
 .grid td.over-cell { position: relative; background: var(--reserve-court); }
-/* Reserve players beyond the 4 circles. */
+/* Nobody in reserve that hour: a quiet tint, so red always means someone is left over. */
+.grid td.over-cell.none { background: var(--reserve-idle); }
+.over-cell.none .spot.open { stroke: var(--over); opacity: .4; }
+/* Reserve players beyond the 4 circles: the circles move left and the count sits beside them. */
+.over-cell.has-more .spots { transform: translateX(-13px); }
 .more {
-  position: absolute; top: 1px; right: 2px;
-  font-size: .7rem; font-weight: 700; line-height: 1;
-  padding: 2px 5px; border-radius: 999px;
-  background: var(--reserve-ball); color: var(--reserve-court);
-  border: 2px solid var(--reserve-court);
+  position: absolute; top: 50%; left: calc(50% + 12px); transform: translateY(-50%);
+  font-size: .85rem; font-weight: 700; line-height: 1; color: var(--reserve-ball);
 }
 .spots { display: block; width: 68px; height: 46px; margin: 0 auto; }
 .spot.filled { fill: var(--ball); stroke: var(--court-line); stroke-width: 2; }
@@ -272,8 +281,7 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
 .spot.filled.h3 { fill: var(--ball-3); }
 .spot.filled.h4 { fill: var(--ball-4); }
 .spot.open { fill: none; stroke: var(--court-line); stroke-width: 2; stroke-dasharray: 3 3; opacity: .85; }
-/* Hugs the grid so the legend ends where the สำรอง block ends; padding matches the border-spacing. */
-.grid-block { width: fit-content; max-width: 100%; }
+/* Padding matches the border-spacing, so the legend ends where the สำรอง block ends. */
 .legend { margin: 12px 0 0; padding-right: 4px; font-size: .8rem; color: var(--muted); display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .dot { width: 20px; height: 20px; background: var(--court); border-radius: 5px; }
 .legend .dot:not(:first-child) { margin-left: 8px; }
@@ -282,6 +290,10 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
 
 /* A court cell tapped as cancelled: greyed out under a red X. */
 .grid td[data-cell] { position: relative; cursor: pointer; }
+.grid td[data-cell]:focus-visible, .grid th[data-wx]:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; border-radius: 8px; }
+@media (hover: hover) {
+  .grid td[data-cell]:hover { filter: brightness(1.08); }
+}
 .grid td.cancelled { background: var(--track); }
 .cancelled .spot { stroke: var(--muted); }
 .cancelled .spot.filled { fill: var(--muted); opacity: .45; }
@@ -333,6 +345,8 @@ button.secondary { background: var(--surface); color: var(--fg); border: 1px sol
   .legend { padding-right: 3px; }
   .grid td { padding: 4px; }
   .spots { width: 52px; height: 35px; }
+  .over-cell.has-more .spots { transform: translateX(-10px); }
+  .more { left: calc(50% + 9px); font-size: .7rem; }
   .cross { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
   .grid-area.rained { min-height: 110px; }
   .rain-badge { font-size: 1.4rem; padding: 10px 18px; }
