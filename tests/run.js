@@ -51,6 +51,12 @@ var CASES = {
     day: "วันเสาร์", players: 14, hours: ["17:00", "18:00", "19:00"],
     rows: { 2: [6, 6, 6], 3: [6, 6, 6] }, reserve: [0, 2, 0]
   },
+  // "17.00-19.00 สำรอง 19.-20 น": a second range after สำรอง, its start with a dot but no minutes.
+  // 17:00 and 18:00 have 18 (not 13), 19:00 has 13 (1-11, 13, 19) for 12 seats.
+  "saturday-dot-no-minutes": {
+    day: "วันเสาร์", players: 19, hours: ["17:00", "18:00", "19:00"],
+    rows: { 1: [6, 6, "-"], 2: [6, 6, 6], 3: [6, 6, 6] }, reserve: [0, 0, 1]
+  },
   "sunday-court-continuation": {
     day: "วันอาทิตย์", players: 15, hours: ["16:00", "17:00", "18:00", "19:00"],
     rows: { 2: ["-", 6, 6, 6], 3: [6, "-", 6, 4] }, reserve: [0, 2, 1, 0]
