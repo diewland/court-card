@@ -19,8 +19,10 @@
   var DAY_RE = /วัน(จันทร์|อังคาร|พุธ|พฤหัสบดี|พฤหัส|ศุกร์|เสาร์|อาทิตย์)/;
 
   // The reserve list is pasted in its own box; it is read as more lines after the main note.
+  // This line goes between them, so parseNote knows everyone after it is reserve.
+  var RESERVE_BREAK = "\f";
   function combineNotes(main, reserve) {
-    return reserve && reserve.trim() ? main + "\n" + reserve : main;
+    return reserve && reserve.trim() ? main + "\n" + RESERVE_BREAK + "\n" + reserve : main;
   }
 
   function hm(h, m) { return { h: +h, m: +(m || 0) }; }
@@ -28,10 +30,11 @@
   function fmt(t) { return String(t.h).padStart(2, "0") + ":" + String(t.m).padStart(2, "0"); }
 
   // Every valid range in a string, e.g. "17.00-18.00,19.00-20.00 เพิ่มเวลา" gives two.
+  // A range written after สำรอง ("19.00-20.00 สำรอง 18.00-19.00") is marked reserve.
   function ranges(str) {
     var out = [], re = new RegExp(RANGE, "g"), m;
     while ((m = re.exec(str))) {
-      var r = { start: hm(m[1], m[2]), end: hm(m[3], m[4]), index: m.index };
+      var r = { start: hm(m[1], m[2]), end: hm(m[3], m[4]), index: m.index, reserve: RESERVE_RE.test(str.slice(0, m.index)) };
       if (r.end.h <= 24 && r.start.m < 60 && r.end.m < 60 && toMin(r.start) < toMin(r.end)) out.push(r);
     }
     return out;
@@ -40,7 +43,8 @@
   function parseNote(text) {
     var data = { title: "", day: "", players: [], openSlots: [], courts: [], unknown: [] };
     // The court or named player on the previous line; a bare time-range line adds to it.
-    var lastCourt = null, lastPlayer = null;
+    // inReserve: reading the reserve box, where every hour is a reserve hour.
+    var lastCourt = null, lastPlayer = null, inReserve = false;
     function addCourt(rs) {
       rs.forEach(function (r) { data.courts.push({ court: lastCourt, start: r.start, end: r.end }); });
     }
@@ -52,12 +56,14 @@
       var rs = ranges(rest);
       var name = (rs.length ? rest.slice(0, rs[0].index) : rest).trim();
       if (CANCELLED_RE.test(name)) name = "";
-      var slot = { slot: slotNo, name: name, ranges: rs };
+      var slot = { slot: slotNo, name: name, ranges: rs, reserve: inReserve || RESERVE_RE.test(rest) };
+      if (inReserve) rs.forEach(function (r) { r.reserve = true; });
       (name ? data.players : data.openSlots).push(slot);
       lastPlayer = name ? slot : null;
       lastCourt = null;
     }
     lines.forEach(function (raw) {
+      if (raw === RESERVE_BREAK) { inReserve = true; return; }
       var line = raw.trim();
       if (!line || DIVIDER_RE.test(line)) return;
       if (RESERVE_RE.test(line) && ranges(line).length && !PLAYER_RE.test(line))
@@ -75,8 +81,10 @@
       // or another range for that player (e.g. 17.00-18.00 then 19.00-20.00 on the next line).
       if (TIME_ONLY_RE.test(line)) {
         var more = ranges(line);
-        if (lastPlayer) lastPlayer.ranges = lastPlayer.ranges.concat(more);
-        else if (lastCourt !== null) addCourt(more);
+        if (lastPlayer) {
+          if (lastPlayer.reserve || inReserve) more.forEach(function (r) { r.reserve = true; });
+          lastPlayer.ranges = lastPlayer.ranges.concat(more);
+        } else if (lastCourt !== null) addCourt(more);
         else data.unknown.push(line);
         return;
       }
@@ -108,10 +116,14 @@
   }
 
   // Shade step for a player's circles: hours booked, rounded up, 1 to 4+.
+  // Only booked hours count, never reserve hours; a player with no booked hours gets step 1.
+  // สำรอง with no range after it ("18.00-20.00 สำรอง") makes the ranges before it reserve.
   // A player with no time plays every hour of the grid.
   var MAX_LEVEL = 4;
   function playerLevel(p, nHours) {
-    var mins = p.ranges.reduce(function (s, r) { return s + toMin(r.end) - toMin(r.start); }, 0);
+    var booked = p.ranges.filter(function (r) { return !r.reserve; });
+    if (p.reserve && booked.length === p.ranges.length) return 1;
+    var mins = booked.reduce(function (s, r) { return s + toMin(r.end) - toMin(r.start); }, 0);
     var h = p.ranges.length ? Math.ceil(mins / 60) : nHours;
     return Math.max(1, Math.min(MAX_LEVEL, h));
   }
