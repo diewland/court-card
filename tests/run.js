@@ -129,7 +129,9 @@ var CASES = {
   "friday-reserve-list": {
     note: "friday-basic", "reserve-note": "friday-reserve-list",
     day: "วันศุกร์", players: 14, hours: ["18:00", "19:00"],
-    rows: { 2: [6, 6], 3: [5, 6] }, reserve: [0, 2]
+    rows: { 2: [6, 6], 3: [5, 6] }, reserve: [0, 2],
+    // Kim and Liam (2h, reserve box) get seats but have no booked hours, so they're step 1, like Judy (1h).
+    levels: { "3@18": [2, 2, 2, 1, 1], "3@19": [2, 2, 2, 1, 1, 1] }
   },
   // Court 2 cancelled at 19:00: its 6 players fill court 3 (which had 2), and 2 go to สำรอง.
   "thursday-split-court-cancel": {
