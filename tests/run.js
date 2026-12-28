@@ -78,6 +78,17 @@ var CASES = {
     day: "วันจันทร์", players: 14, hours: ["17:00", "18:00", "19:00"],
     rows: { 2: [6, 6, 6], 3: [5, 6, 4] }, reserve: [0, 1, 0]
   },
+  // Mia (13) and Noah (14) each book 1 hour and are สำรอง for another, Noah's on the next line:
+  // their circles are 1h (yellow), not 2h. 18:00 has 13 (not 14), 19:00 has 13 (not 9).
+  "monday-booked-plus-reserve": {
+    day: "วันจันทร์", players: 14, hours: ["17:00", "18:00", "19:00"],
+    rows: { 2: ["-", 6, 6], 3: [5, 6, 6] }, reserve: [0, 1, 1],
+    levels: {
+      "3@17": [3, 3, 3, 3, 1],
+      "2@18": [3, 3, 3, 3, 2, 2], "3@18": [2, 2, 2, 2, 2, 1],
+      "2@19": [3, 3, 3, 3, 2, 2], "3@19": [2, 2, 2, 2, 2, 1]
+    }
+  },
   "monday-hours-only": {
     day: "วันจันทร์", players: 16, hours: ["17:00", "18:00", "19:00"],
     rows: { 2: ["-", 6, 6], 3: [5, 6, 6] }, reserve: [0, 1, 0]
